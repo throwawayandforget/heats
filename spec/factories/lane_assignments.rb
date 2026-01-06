@@ -26,5 +26,8 @@ FactoryBot.define do
     race { nil }
     participant { nil }
     sequence(:lane_number) { |n| n }
+    trait :same_lane do
+      lane_number { 1 }
+    end
   end
 end

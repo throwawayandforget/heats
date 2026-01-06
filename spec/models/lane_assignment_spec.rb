@@ -24,5 +24,19 @@
 require 'rails_helper'
 
 RSpec.describe LaneAssignment, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:race) { create(:race, :skip_validate) }
+  let(:students) { create_list(:participant, 2) }
+
+  context "participants assigned to the same lane" do
+    before { create(:lane_assignment, :same_lane, participant: students.first, race: race) }
+
+    it "should be invalid" do
+      lane = build(:lane_assignment, :same_lane, participant: students.last, race: race)
+      expect(lane).not_to be_valid
+    end
+
+    it "should raise an error" do
+      expect { create(:lane_assignment, :same_lane, participant: students.last, race: race) }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+  end
 end
