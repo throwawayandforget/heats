@@ -25,18 +25,56 @@ require 'rails_helper'
 
 RSpec.describe LaneAssignment, type: :model do
   let(:race) { create(:race, :skip_validate) }
-  let(:students) { create_list(:participant, 2) }
+  let(:participants) { create_list(:participant, 2) }
 
   context "participants assigned to the same lane" do
-    before { create(:lane_assignment, :same_lane, participant: students.first, race: race) }
+    before { create(:lane_assignment, :same_lane, participant: participants.first, race: race) }
 
     it "should be invalid" do
-      lane = build(:lane_assignment, :same_lane, participant: students.last, race: race)
+      lane = build(:lane_assignment, :same_lane, participant: participants.last, race: race)
       expect(lane).not_to be_valid
     end
 
     it "should raise an error" do
-      expect { create(:lane_assignment, :same_lane, participant: students.last, race: race) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect { create(:lane_assignment, :same_lane, participant: participants.last, race: race) }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+  end
+
+  context "participants assigned to multiple lanes" do
+    before { create(:lane_assignment, participant: participants.first, race: race, lane_number: 1) }
+
+    it "should be invalid" do
+      lane = build(:lane_assignment, participant: participants.first, race: race, lane_number: 2)
+      expect(lane).not_to be_valid
+    end
+
+    it "should raise an error" do
+      expect { create(:lane_assignment, participant: participants.first, race: race, lane_number: 2) }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+  end
+
+  context "valid lane assignments" do
+    let(:race2) { create(:race, :skip_validate) }
+
+    it "allows multiple participants in different lanes in the same race" do
+      expect {
+        create(:lane_assignment, participant: participants.first, race: race)
+        create(:lane_assignment, participant: participants.second, race: race)
+      }.to change(LaneAssignment, :count).by(2)
+    end
+
+    it "allows the same participant in different races" do
+      expect {
+        create(:lane_assignment, participant: participants.first, race: race)
+        create(:lane_assignment, participant: participants.second, race: race2)
+      }.to change(LaneAssignment, :count).by(2)
+    end
+
+    it "allows the same participant in same lane in different races" do
+      expect {
+        create(:lane_assignment, :same_lane, participant: participants.first, race: race)
+        create(:lane_assignment, :same_lane, participant: participants.first, race: race2)
+      }.to change(LaneAssignment, :count).by(2)
     end
   end
 end
