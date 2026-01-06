@@ -25,5 +25,9 @@ class LaneAssignment < ApplicationRecord
   belongs_to :race
   belongs_to :participant
 
-  validates :lane_number, uniqueness: { scope: :race_id, message: "Different participants cannot be assigned to the same lane." }
+  validates :lane_number,
+    uniqueness: { scope: :race_id, message: "Different participants cannot be assigned to the same lane." }
+
+  validates :participant_id,
+    uniqueness: { scope: :race_id, message: "The same student cannot be assigned to more than one lane in the same race." }
 end
