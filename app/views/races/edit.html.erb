@@ -1,0 +1,54 @@
+<div class="max-w-2xl mx-auto">
+  <!-- Page Header -->
+  <div class="mb-8">
+    <%= link_to @race, class: "inline-flex items-center text-slate-400 hover:text-yellow-400 transition-colors mb-4 text-sm" do %>
+      <span class="mr-2">←</span> Back to race
+    <% end %>
+    <h2 class="display-font text-6xl text-white mb-2">Edit Race</h2>
+    <p class="text-slate-400">Update race details</p>
+  </div>
+
+  <!-- Form -->
+  <div class="bg-slate-800/50 border-2 border-slate-700 rounded-lg p-8">
+    <%= form_with model: @race, class: "space-y-6" do |f| %>
+      <!-- Error Messages -->
+      <% if @race.errors.any? %>
+        <div class="bg-red-500/20 border-l-4 border-red-500 text-red-100 px-4 py-3 rounded">
+          <p class="font-bold mb-2">Please fix the following errors:</p>
+          <ul class="list-disc list-inside space-y-1">
+            <% @race.errors.full_messages.each do |message| %>
+              <li class="text-sm"><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <!-- Race Name -->
+      <div>
+        <%= f.label :name, class: "block display-font text-xl text-yellow-400 mb-2" do %>
+          RACE NAME <span class="text-red-400">*</span>
+        <% end %>
+        <%= f.text_field :name,
+          class: "w-full bg-slate-900 border-2 border-slate-600 rounded-lg px-4 py-3 text-white focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20 transition-all",
+          autofocus: true %>
+      </div>
+
+      <!-- Distance -->
+      <div>
+        <%= f.label :distance_meters, class: "block display-font text-xl text-yellow-400 mb-2" do %>
+          DISTANCE (METERS)
+        <% end %>
+        <%= f.number_field :distance_meters,
+          class: "w-full bg-slate-900 border-2 border-slate-600 rounded-lg px-4 py-3 text-white focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20 transition-all",
+          min: 0,
+          step: 1 %>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3 pt-4 border-t border-slate-700">
+        <%= link_to "Cancel", @race, class: "flex-1 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-lg transition-colors text-center" %>
+        <%= f.submit "Update Race", class: "flex-1 px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-bold rounded-lg transition-all cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>

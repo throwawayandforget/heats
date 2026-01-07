@@ -1,0 +1,126 @@
+<div class="max-w-4xl mx-auto">
+  <!-- Page Header -->
+  <div class="mb-8">
+    <%= link_to races_path, class: "inline-flex items-center text-slate-400 hover:text-yellow-400 transition-colors mb-4 text-sm" do %>
+      <span class="mr-2">←</span> Back to races
+    <% end %>
+    <h2 class="display-font text-6xl text-white mb-2">Create Race</h2>
+    <p class="text-slate-400">Set up race and assign students to lanes</p>
+  </div>
+
+  <!-- Form -->
+  <div class="bg-slate-800/50 border-2 border-slate-700 rounded-lg p-8">
+    <%= form_with model: @race, class: "space-y-8", data: { controller: "nested-form" } do |f| %>
+      <!-- Error Messages -->
+      <% if @race.errors.any? %>
+        <div class="bg-red-500/20 border-l-4 border-red-500 text-red-100 px-4 py-3 rounded">
+          <p class="font-bold mb-2">Please fix the following errors:</p>
+          <ul class="list-disc list-inside space-y-1">
+            <% @race.errors.full_messages.each do |message| %>
+              <li class="text-sm"><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <!-- Race Details Section -->
+      <div class="space-y-6">
+        <h3 class="display-font text-2xl text-yellow-400 border-b border-slate-700 pb-2">RACE DETAILS</h3>
+
+        <!-- Race Name -->
+        <div>
+          <%= f.label :name, class: "block display-font text-lg text-slate-300 mb-2" do %>
+            RACE NAME <span class="text-red-400">*</span>
+          <% end %>
+          <%= f.text_field :name,
+            class: "w-full bg-slate-900 border-2 border-slate-600 rounded-lg px-4 py-3 text-white focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20 transition-all",
+            placeholder: "e.g., 100m Sprint Finals",
+            autofocus: true %>
+        </div>
+
+        <!-- Distance -->
+        <div>
+          <%= f.label :distance_meters, class: "block display-font text-lg text-slate-300 mb-2" do %>
+            DISTANCE (METERS)
+          <% end %>
+          <%= f.number_field :distance_meters,
+            class: "w-full bg-slate-900 border-2 border-slate-600 rounded-lg px-4 py-3 text-white focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20 transition-all",
+            placeholder: "e.g., 100, 200, 400",
+            min: 0,
+            step: 1 %>
+          <p class="text-slate-500 text-xs mt-1">Optional</p>
+        </div>
+      </div>
+
+      <!-- Lane Assignments Section -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+          <h3 class="display-font text-2xl text-blue-400">LANE ASSIGNMENTS</h3>
+          <button type="button" onclick="addLaneAssignment()" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg transition-colors text-sm">
+            + Add Lane
+          </button>
+        </div>
+
+        <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
+          <p class="text-yellow-300 text-sm">
+            <strong>Required:</strong> Assign at least 2 students to lanes to create the race.
+          </p>
+        </div>
+
+        <div id="lane-assignments" class="space-y-3">
+          <%= f.fields_for :lane_assignments do |lane_form| %>
+            <%= render 'lane_assignment_fields', f: lane_form, participants: @participants %>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3 pt-4 border-t border-slate-700">
+        <%= link_to "Cancel", races_path, class: "flex-1 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-lg transition-colors text-center" %>
+        <%= f.submit "Create Race", class: "flex-1 px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-bold rounded-lg transition-all cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @participants.empty? %>
+    <div class="mt-6 bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+      <p class="text-blue-300 text-sm">
+        <span class="font-bold">No students found!</span> <%= link_to "Add students first", new_participant_path, class: "underline hover:text-blue-200" %> before creating a race.
+      </p>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  let laneIndex = <%= @race.lane_assignments.size %>;
+
+  function addLaneAssignment() {
+    const container = document.getElementById('lane-assignments');
+    const template = `
+      <div class="lane-assignment-fields bg-slate-900/50 border-2 border-slate-600 rounded-lg p-4">
+        <div class="flex gap-4">
+          <div class="w-24">
+            <label class="block display-font text-sm text-slate-400 mb-2">LANE</label>
+            <input type="number" name="race[lane_assignments_attributes][${laneIndex}][lane_number]" min="1" step="1" placeholder="#" class="w-full bg-slate-800 border-2 border-slate-600 rounded px-3 py-2 text-white focus:border-blue-400 focus:outline-none display-font text-lg text-center" />
+          </div>
+          <div class="flex-1">
+            <label class="block display-font text-sm text-slate-400 mb-2">STUDENT</label>
+            <select name="race[lane_assignments_attributes][${laneIndex}][participant_id]" class="w-full bg-slate-800 border-2 border-slate-600 rounded px-3 py-2 text-white focus:border-blue-400 focus:outline-none">
+              <option value="">Select student...</option>
+              <% @participants.each do |participant| %>
+                <option value="<%= participant.id %>"><%= participant.name %></option>
+              <% end %>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button type="button" onclick="this.closest('.lane-assignment-fields').remove()" class="px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded transition-colors">
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    container.insertAdjacentHTML('beforeend', template);
+    laneIndex++;
+  }
+</script>

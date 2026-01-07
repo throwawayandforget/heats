@@ -1,0 +1,146 @@
+<div class="max-w-6xl mx-auto">
+  <!-- Navigation -->
+  <%= link_to races_path, class: "inline-flex items-center text-slate-400 hover:text-yellow-400 transition-colors mb-6 text-sm" do %>
+    <span class="mr-2">←</span> Back to all races
+  <% end %>
+
+  <!-- Race Header -->
+  <div class="bg-gradient-to-r from-slate-800 to-slate-900 border-2 border-yellow-400 rounded-lg p-8 mb-8 relative overflow-hidden">
+    <!-- Decorative Element -->
+    <div class="absolute top-0 right-0 w-64 h-64 bg-yellow-400/5 rounded-full -mr-32 -mt-32"></div>
+
+    <div class="relative">
+      <div class="flex items-start justify-between mb-6">
+        <div class="flex-1">
+          <span class="display-font text-6xl text-slate-600">#<%= @race.id %></span>
+          <h1 class="display-font text-7xl text-white mb-4"><%= @race.name %></h1>
+
+          <div class="flex items-center gap-6 text-slate-300">
+            <% if @race.distance_meters.present? %>
+              <div class="flex items-center gap-2 bg-slate-800/50 px-4 py-2 rounded-lg">
+                <span class="text-yellow-400">📏</span>
+                <span class="font-bold"><%= @race.distance_meters %>m</span>
+              </div>
+            <% end %>
+
+            <div class="flex items-center gap-2 bg-slate-800/50 px-4 py-2 rounded-lg">
+              <span class="text-blue-400">👥</span>
+              <span class="font-bold"><%= pluralize(@lane_assignments.count, 'student') %></span>
+            </div>
+
+            <div class="flex items-center gap-2 bg-slate-800/50 px-4 py-2 rounded-lg">
+              <span class="text-green-400">🏁</span>
+              <span class="font-bold">
+                <% if @results.count == 0 %>
+                  No results yet
+                <% elsif @results.count == @lane_assignments.count %>
+                  Complete
+                <% else %>
+                  <%= @results.count %>/<%= @lane_assignments.count %> recorded
+                <% end %>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <%= link_to edit_race_path(@race), class: "px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors text-sm font-semibold" do %>
+            Edit Race
+          <% end %>
+          <%= button_to @race, method: :delete, data: { turbo_confirm: "Are you sure? This will delete all lane assignments and results." }, class: "px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg transition-colors text-sm font-semibold" do %>
+            Delete
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div class="flex gap-3">
+        <% if @lane_assignments.count >= 2 %>
+          <%= link_to new_race_result_path(@race), class: "px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-bold rounded-lg transition-all" do %>
+            <span class="display-font text-lg">Record Results</span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-8">
+    <!-- Lane Assignments -->
+    <div>
+      <h2 class="display-font text-3xl text-white mb-4 flex items-center gap-2">
+        <span class="text-blue-400">🏁</span>
+        LANE ASSIGNMENTS
+      </h2>
+
+      <% if @lane_assignments.any? %>
+        <div class="space-y-2">
+          <% @lane_assignments.each do |assignment| %>
+            <div class="bg-slate-800/50 border-l-4 border-blue-400 rounded-r-lg p-4 flex items-center justify-between group hover:bg-slate-800 transition-colors">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-blue-500/20 border-2 border-blue-400 rounded-lg flex items-center justify-center">
+                  <span class="display-font text-2xl text-blue-400"><%= assignment.lane_number %></span>
+                </div>
+                <div>
+                  <p class="font-bold text-white"><%= assignment.participant.name %></p>
+                  <p class="text-xs text-slate-400">Lane <%= assignment.lane_number %></p>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="bg-slate-800/30 border-2 border-dashed border-slate-700 rounded-lg p-8 text-center">
+          <p class="text-slate-400 mb-4">No students assigned yet</p>
+          <%= link_to "Assign Students to Lanes", new_race_lane_assignment_path(@race), class: "inline-block px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg transition-colors text-sm" %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Results -->
+    <div>
+      <h2 class="display-font text-3xl text-white mb-4 flex items-center gap-2">
+        <span class="text-yellow-400">🏆</span>
+        RESULTS
+      </h2>
+
+      <% if @results.any? %>
+        <div class="space-y-2">
+          <% @results.each do |result| %>
+            <div class="bg-slate-800/50 border-l-4 <%= result.position == 1 ? 'border-yellow-400' : result.position == 2 ? 'border-slate-300' : result.position == 3 ? 'border-orange-600' : 'border-slate-600' %> rounded-r-lg p-4 flex items-center justify-between group hover:bg-slate-800 transition-colors">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 <%= result.position == 1 ? 'bg-yellow-400/20 border-yellow-400' : result.position == 2 ? 'bg-slate-300/20 border-slate-300' : result.position == 3 ? 'bg-orange-600/20 border-orange-600' : 'bg-slate-600/20 border-slate-600' %> border-2 rounded-lg flex items-center justify-center">
+                  <% if result.position == 1 %>
+                    <span class="text-2xl">🥇</span>
+                  <% elsif result.position == 2 %>
+                    <span class="text-2xl">🥈</span>
+                  <% elsif result.position == 3 %>
+                    <span class="text-2xl">🥉</span>
+                  <% else %>
+                    <span class="display-font text-2xl text-slate-400"><%= result.position %></span>
+                  <% end %>
+                </div>
+                <div>
+                  <p class="font-bold text-white"><%= result.participant.name %></p>
+                  <p class="text-xs text-slate-400">
+                    <%= result.position.ordinalize %> place
+                  </p>
+                </div>
+              </div>
+
+              <%= link_to "Edit", edit_result_path(result), class: "px-3 py-1 bg-slate-700 hover:bg-slate-600 text-white text-xs rounded transition-colors opacity-0 group-hover:opacity-100" %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="bg-slate-800/30 border-2 border-dashed border-slate-700 rounded-lg p-8 text-center">
+          <% if @lane_assignments.count < 2 %>
+            <p class="text-slate-400 mb-2">Assign at least 2 students before recording results</p>
+          <% else %>
+            <p class="text-slate-400 mb-4">No results recorded yet</p>
+            <%= link_to "Record Results", new_race_result_path(@race), class: "inline-block px-4 py-2 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-bold rounded-lg transition-all text-sm" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
