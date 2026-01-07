@@ -4,5 +4,8 @@ Rails.application.routes.draw do
   root "races#index"
 
   resources :participants, only: [ :index, :new, :create ]
-  resources :races
+
+  resources :races do
+    resources :results, only: [ :new, :create, :edit, :update ], shallow: true
+  end
 end
