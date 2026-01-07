@@ -1,24 +1,57 @@
-# README
+# Heats 🏃‍♂️
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A Rails 8.1 application for managing track and field race events, lane assignments, and results.
 
-Things you may want to cover:
+## Requirements
 
-* Ruby version
+- Ruby 3.2+ 
+- Rails 8.1
+- SQLite3 
 
-* System dependencies
+## Setup
 
-* Configuration
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd heats
+   ```
 
-* Database creation
+2. **Install dependencies**
+   ```bash
+   bundle install
+   ```
 
-* Database initialization
+3. **Setup database**
+   ```bash
+   rails db:create
+   rails db:migrate
+   rails db:seed
+   ```
 
-* How to run the test suite
+4. **Start the development server**
+   ```bash
+   bin/dev
+   ```
 
-* Services (job queues, cache servers, search engines, etc.)
+5. **Visit the application**
+   Open [http://localhost:3000](http://localhost:3000)
 
-* Deployment instructions
+## Development
 
-* ...
+This application is built with Rails 8.1 and uses SQLite as the database for both development and production environments.
+
+### Running the Development Server
+```bash
+bin/dev
+```
+
+### Running Tests & CI
+```bash
+# Run the full local CI suite
+bin/ci
+```
+
+### Code Quality
+The `bin/ci` command runs the complete continuous integration suite including:
+- RSpec tests
+- linting via rubocop
