@@ -1,0 +1,44 @@
+<div class="max-w-2xl mx-auto">
+  <!-- Page Header -->
+  <div class="mb-8">
+    <%= link_to participants_path, class: "inline-flex items-center text-slate-400 hover:text-blue-400 transition-colors mb-4 text-sm" do %>
+      <span class="mr-2">←</span> Back to students
+    <% end %>
+    <h2 class="display-font text-6xl text-white mb-2">Add Student</h2>
+    <p class="text-slate-400">Register a new student</p>
+  </div>
+
+  <!-- Form -->
+  <div class="bg-slate-800/50 border-2 border-slate-700 rounded-lg p-8">
+    <%= form_with model: @participant, class: "space-y-6" do |f| %>
+      <!-- Error Messages -->
+      <% if @participant.errors.any? %>
+        <div class="bg-red-500/20 border-l-4 border-red-500 text-red-100 px-4 py-3 rounded">
+          <p class="font-bold mb-2">Please fix the following errors:</p>
+          <ul class="list-disc list-inside space-y-1">
+            <% @participant.errors.full_messages.each do |message| %>
+              <li class="text-sm"><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <!-- Student Name -->
+      <div>
+        <%= f.label :name, class: "block display-font text-xl text-blue-400 mb-2" do %>
+          STUDENT NAME <span class="text-red-400">*</span>
+        <% end %>
+        <%= f.text_field :name,
+          class: "w-full bg-slate-900 border-2 border-slate-600 rounded-lg px-4 py-3 text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20 transition-all",
+          placeholder: "e.g., Alex Johnson",
+          autofocus: true %>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3 pt-4 border-t border-slate-700">
+        <%= link_to "Cancel", participants_path, class: "flex-1 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-lg transition-colors text-center" %>
+        <%= f.submit "Add Student", class: "flex-1 px-6 py-3 bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-white font-bold rounded-lg transition-all cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>

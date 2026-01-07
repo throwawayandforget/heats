@@ -1,0 +1,48 @@
+<div class="max-w-4xl mx-auto">
+  <!-- Page Header -->
+  <div class="flex items-end justify-between mb-8 pb-6 border-b-2 border-blue-400">
+    <div>
+      <h2 class="display-font text-6xl text-white mb-2">Students</h2>
+      <p class="text-slate-400 text-sm">Manage student roster</p>
+    </div>
+    <%= link_to new_participant_path, class: "px-6 py-3 bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-white font-bold rounded-lg transition-all transform hover:scale-105 shadow-lg" do %>
+      <span class="display-font text-xl">+ Add Student</span>
+    <% end %>
+  </div>
+
+  <!-- Students List -->
+  <% if @participants.any? %>
+    <div class="bg-slate-800/50 border-2 border-slate-700 rounded-lg overflow-hidden">
+      <div class="bg-slate-900/50 px-6 py-3 border-b border-slate-700">
+        <p class="text-slate-400 text-sm font-semibold">
+          <%= pluralize(@participants.count, 'student') %> registered
+        </p>
+      </div>
+
+      <div class="divide-y divide-slate-700">
+        <% @participants.each do |participant| %>
+          <div class="px-6 py-4 hover:bg-slate-800 transition-colors flex items-center gap-4">
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center">
+              <span class="display-font text-xl text-white"><%= participant.name[0].upcase %></span>
+            </div>
+            <div class="flex-1">
+              <p class="font-bold text-white"><%= participant.name %></p>
+              <p class="text-xs text-slate-400">Student #<%= participant.id %></p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="text-center py-16">
+      <div class="w-24 h-24 mx-auto mb-6 bg-slate-800 rounded-full flex items-center justify-center">
+        <span class="text-5xl">👥</span>
+      </div>
+      <p class="display-font text-3xl text-slate-400 mb-2">No students yet</p>
+      <p class="text-slate-500 mb-6">Add students to participate in races</p>
+      <%= link_to new_participant_path, class: "inline-block px-6 py-3 bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-white font-bold rounded-lg transition-all transform hover:scale-105" do %>
+        <span class="display-font text-xl">+ Add Student</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

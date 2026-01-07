@@ -11,8 +11,9 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -21,11 +22,76 @@
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+
+    <style>
+      :root {
+        --lane-1: #ef4444;
+        --lane-2: #3b82f6;
+        --lane-3: #eab308;
+        --lane-4: #22c55e;
+        --lane-5: #a855f7;
+        --lane-6: #f97316;
+      }
+      body {
+        font-family: 'JetBrains Mono', monospace;
+        background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        min-height: 100vh;
+        color: #e2e8f0;
+      }
+      .display-font {
+        font-family: 'Bebas Neue', sans-serif;
+        letter-spacing: 0.05em;
+      }
+    </style>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <body class="antialiased">
+    <!-- Header -->
+    <header class="border-b-4 border-yellow-400 bg-slate-900/80 backdrop-blur-sm sticky top-0 z-50">
+      <div class="container mx-auto px-4 py-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center transform -rotate-3">
+              <span class="display-font text-3xl text-slate-900">H</span>
+            </div>
+            <h1 class="display-font text-4xl text-white tracking-wider">Heats</h1>
+          </div>
+          <nav class="flex gap-2">
+            <%= link_to "Students", participants_path, class: "px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded font-semibold text-sm transition-colors border border-slate-700" %>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Flash Messages -->
+    <% if notice.present? %>
+      <div class="container mx-auto px-4 mt-4">
+        <div class="bg-green-500/20 border-l-4 border-green-500 text-green-100 px-4 py-3 rounded flex items-center gap-3">
+          <span class="text-2xl">✓</span>
+          <span class="font-semibold"><%= notice %></span>
+        </div>
+      </div>
+    <% end %>
+
+    <% if alert.present? %>
+      <div class="container mx-auto px-4 mt-4">
+        <div class="bg-red-500/20 border-l-4 border-red-500 text-red-100 px-4 py-3 rounded flex items-center gap-3">
+          <span class="text-2xl">⚠</span>
+          <span class="font-semibold"><%= alert %></span>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
       <%= yield %>
     </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 mt-16 py-6">
+      <div class="container mx-auto px-4 text-center text-slate-500 text-sm">
+        <p class="display-font text-lg">Heats Race Management System</p>
+      </div>
+    </footer>
   </body>
 </html>
