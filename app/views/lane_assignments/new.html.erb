@@ -1,0 +1,135 @@
+<div class="max-w-6xl mx-auto">
+  <!-- Page Header -->
+  <div class="mb-8">
+    <%= link_to @race, class: "inline-flex items-center text-slate-400 hover:text-blue-400 transition-colors mb-4 text-sm" do %>
+      <span class="mr-2">←</span> Back to race
+    <% end %>
+    <h2 class="display-font text-6xl text-white mb-2">Add Participants</h2>
+    <p class="text-slate-400"><%= @race.name %></p>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-8">
+    <!-- Current Lane Assignments -->
+    <div>
+      <h3 class="display-font text-3xl text-white mb-4 flex items-center gap-2">
+        <span class="text-blue-400">🏁</span>
+        CURRENT LANES
+      </h3>
+
+      <% if @race.assigned_lanes.any? %>
+        <div class="space-y-2 mb-6">
+          <% @race.assigned_lanes.each do |assignment| %>
+            <div class="bg-slate-800/50 border-l-4 border-blue-400 rounded-r-lg p-4 flex items-center justify-between group hover:bg-slate-800 transition-colors">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-blue-500/20 border-2 border-blue-400 rounded-lg flex items-center justify-center">
+                  <span class="display-font text-2xl text-blue-400"><%= assignment.lane_number %></span>
+                </div>
+                <div>
+                  <p class="font-bold text-white"><%= assignment.participant.name %></p>
+                  <p class="text-xs text-slate-400">Lane <%= assignment.lane_number %></p>
+                </div>
+              </div>
+
+              <%= button_to lane_assignment_path(assignment), method: :delete, data: { turbo_confirm: "Clear lane #{assignment.lane_number} assignment?" }, class: "px-3 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs rounded transition-colors opacity-0 group-hover:opacity-100" do %>
+                Clear
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+
+        <% if @race.assigned_lanes.size >= 2 && @race.unassigned_lanes.size == 0 %>
+          <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-4 mb-4">
+            <p class="text-green-300 text-sm flex items-center gap-2">
+              <span class="text-xl">✓</span>
+              <span><strong>Ready to race!</strong> All participants have lanes. You can now record results.</span>
+            </p>
+          </div>
+          <%= link_to "Proceed to Record Results", new_race_result_path(@race), class: "block w-full text-center px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-bold rounded-lg transition-all" %>
+        <% elsif @race.unassigned_lanes.size > 0 %>
+          <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4">
+            <p class="text-yellow-300 text-sm">
+              <strong>Note:</strong> <%= pluralize(@race.unassigned_lanes.size, 'participant') %> still need<%= 's' if @race.unassigned_lanes.size == 1 %> to be assigned to lanes before you can record results.
+            </p>
+          </div>
+        <% else %>
+          <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4">
+            <p class="text-yellow-300 text-sm">
+              <strong>Note:</strong> At least 2 participants must be assigned to lanes before you can record results.
+            </p>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="bg-slate-800/30 border-2 border-dashed border-slate-700 rounded-lg p-8 text-center">
+          <p class="text-slate-400">No participants assigned yet</p>
+          <p class="text-slate-500 text-sm mt-1">Use the form to add participants →</p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Add Participant Form -->
+    <div>
+      <h3 class="display-font text-3xl text-white mb-4 flex items-center gap-2">
+        <span class="text-yellow-400">➕</span>
+        ASSIGN TO LANE
+      </h3>
+
+      <div class="bg-slate-800/50 border-2 border-slate-700 rounded-lg p-6">
+        <%= form_with model: [@race, @lane_assignment], url: race_lane_assignments_path(@race), class: "space-y-6" do |f| %>
+          <!-- Error Messages -->
+          <% if @lane_assignment.errors.any? %>
+            <div class="bg-red-500/20 border-l-4 border-red-500 text-red-100 px-4 py-3 rounded">
+              <p class="font-bold mb-2">Error:</p>
+              <ul class="list-disc list-inside space-y-1">
+                <% @lane_assignment.errors.full_messages.each do |message| %>
+                  <li class="text-sm"><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <% if @available_participants.any? %>
+            <!-- Lane Number -->
+            <div>
+              <%= f.label :lane_number, class: "block display-font text-xl text-yellow-400 mb-2" do %>
+                LANE NUMBER
+              <% end %>
+              <%= f.number_field :lane_number,
+                value: @race.next_lane,
+                class: "w-full bg-slate-900 border-2 border-slate-600 rounded-lg px-4 py-3 text-white focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20 transition-all display-font text-2xl",
+                min: 1,
+                step: 1 %>
+              <p class="text-slate-500 text-xs mt-1">Suggested next lane: <%= @next_lane_number %></p>
+            </div>
+
+            <!-- Student Selection -->
+            <div>
+              <%= f.label :participant_id, class: "block display-font text-xl text-yellow-400 mb-2" do %>
+                SELECT STUDENT
+              <% end %>
+              <%= f.select :participant_id,
+                options_from_collection_for_select(@available_participants, :id, :name),
+                { prompt: "Choose a student..." },
+                class: "w-full bg-slate-900 border-2 border-slate-600 rounded-lg px-4 py-3 text-white focus:border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/20 transition-all" %>
+              <p class="text-slate-500 text-xs mt-1"><%= pluralize(@available_participants.count, 'student') %> available</p>
+            </div>
+
+            <!-- Submit -->
+            <%= f.submit "Assign to Lane", class: "w-full px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-bold rounded-lg transition-all cursor-pointer" %>
+          <% else %>
+            <div class="bg-green-500/10 border-2 border-dashed border-green-500/30 rounded-lg p-8 text-center">
+              <p class="text-green-300 mb-2 font-semibold">✓ All participants assigned!</p>
+              <p class="text-slate-400 text-sm">Every participant in this race has been assigned to a lane.</p>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+
+      <!-- Quick Tip -->
+      <div class="mt-4 bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+        <p class="text-blue-300 text-sm">
+          <strong>Tip:</strong> You can assign students to any lane number. Students in different lanes can't share the same lane, and each student can only be in one lane per race.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

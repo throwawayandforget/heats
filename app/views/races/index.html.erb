@@ -14,11 +14,11 @@
   <% if @races.any? %>
     <div class="grid gap-4">
       <% @races.each do |race| %>
-        <%= link_to race, class: "block group" do %>
-          <div class="bg-slate-800/50 border-2 border-slate-700 rounded-lg p-6 hover:border-yellow-400 transition-all hover:shadow-xl hover:shadow-yellow-400/10 relative overflow-hidden">
-            <!-- Racing Stripe Decoration -->
-            <div class="absolute top-0 right-0 w-2 h-full bg-gradient-to-b from-red-500 via-yellow-400 to-blue-500 opacity-50 group-hover:opacity-100 transition-opacity"></div>
+        <div class="bg-slate-800/50 border-2 border-slate-700 rounded-lg p-6 hover:border-yellow-400 transition-all hover:shadow-xl hover:shadow-yellow-400/10 relative overflow-hidden group">
+          <!-- Racing Stripe Decoration -->
+          <div class="absolute top-0 right-0 w-2 h-full bg-gradient-to-b from-red-500 via-yellow-400 to-blue-500 opacity-50 group-hover:opacity-100 transition-opacity"></div>
 
+          <%= link_to race, class: "block mb-4" do %>
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <h3 class="display-font text-3xl text-white mb-2 group-hover:text-yellow-400 transition-colors"><%= race.name %></h3>
@@ -33,19 +33,20 @@
 
                   <div class="flex items-center gap-2">
                     <span class="text-blue-400">👥</span>
-                    <span class="font-semibold"><%= pluralize(race.lane_assignments.count, 'student') %></span>
+                    <span class="font-semibold">
+                      <%= pluralize(race.participants.size, 'participant') %>
+                    </span>
                   </div>
 
                   <div class="flex items-center gap-2">
                     <span class="text-green-400">🏁</span>
                     <span class="font-semibold">
-                      <% results_count = race.results.count %>
-                      <% if results_count == 0 %>
+                      <% if race.results.size == 0 %>
                         No results
-                      <% elsif results_count == race.lane_assignments.count %>
+                      <% elsif race.results.size == race.assigned_lanes.size %>
                         Complete
                       <% else %>
-                        <%= results_count %>/<%= race.lane_assignments.count %> recorded
+                        <%= race.results.size %>/<%= race.assigned_lanes.size %> recorded
                       <% end %>
                     </span>
                   </div>
@@ -56,17 +57,15 @@
                 <span class="display-font text-6xl text-slate-700 group-hover:text-slate-600 transition-colors">#<%= race.id %></span>
               </div>
             </div>
+          <% end %>
 
-            <!-- Lane Preview -->
-            <% if race.lane_assignments.any? %>
-              <div class="mt-4 flex gap-1">
-                <% race.lane_assignments.order(:lane_number).limit(6).each do |la| %>
-                  <div class="h-1.5 flex-1 rounded-full bg-gradient-to-r from-slate-600 to-slate-500 group-hover:from-yellow-400 group-hover:to-orange-500 transition-all"></div>
-                <% end %>
-              </div>
+          <!-- Action Buttons -->
+          <div class="flex gap-2 mt-4 pt-4 border-t border-slate-700">
+            <%= link_to race, class: "px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors text-sm font-semibold" do %>
+              View Details
             <% end %>
           </div>
-        <% end %>
+        </div>
       <% end %>
     </div>
   <% else %>
