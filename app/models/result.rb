@@ -22,4 +22,28 @@
 class Result < ApplicationRecord
   belongs_to :race
   belongs_to :participant
+
+  validate :positions_without_gaps
+
+  private
+
+  def positions_without_gaps
+    return if position.nil?
+
+    all_positions = race.results.where.not(id: id).pluck(:position).compact
+
+    all_positions << position
+    all_positions.sort!
+
+    return if all_positions.empty?
+
+    expected_position = 1
+    all_positions.group_by(&:itself).each do |pos, group|
+      if pos != expected_position
+        errors.add(:position, "Final places must be entered without gaps (expected #{expected_position}, got #{pos})")
+        break
+      end
+      expected_position += group.size
+    end
+  end
 end
