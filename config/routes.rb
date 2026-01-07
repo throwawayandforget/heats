@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resources :participants, only: [ :index, :new, :create ]
 
   resources :races do
-    resources :results, only: [ :new, :create ], shallow: true
+    resources :lane_assignments, only: [ :new, :create, :destroy ], shallow: true
+    resources :results, only: [ :new, :create, :edit, :update ], shallow: true
   end
 end

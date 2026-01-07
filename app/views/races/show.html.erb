@@ -25,18 +25,20 @@
 
             <div class="flex items-center gap-2 bg-slate-800/50 px-4 py-2 rounded-lg">
               <span class="text-blue-400">👥</span>
-              <span class="font-bold"><%= pluralize(@lane_assignments.count, 'student') %></span>
+              <span class="font-bold">
+                <%= pluralize(@race.participants.size, 'participant') %>
+              </span>
             </div>
 
             <div class="flex items-center gap-2 bg-slate-800/50 px-4 py-2 rounded-lg">
               <span class="text-green-400">🏁</span>
               <span class="font-bold">
-                <% if @results.count == 0 %>
+                <% if @results.size == 0 %>
                   No results yet
-                <% elsif @results.count == @lane_assignments.count %>
+                <% elsif @results.size == @lane_assignments.size %>
                   Complete
                 <% else %>
-                  <%= @results.count %>/<%= @lane_assignments.count %> recorded
+                  <%= @results.size %>/<%= @lane_assignments.size %> recorded
                 <% end %>
               </span>
             </div>
@@ -55,9 +57,27 @@
 
       <!-- Action Button -->
       <div class="flex gap-3">
-        <% if @lane_assignments.count >= 2 %>
+        <% if @race.assigned_lanes.size >= 2 && @race.unassigned_lanes.size == 0 %>
           <%= link_to new_race_result_path(@race), class: "px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-bold rounded-lg transition-all" do %>
             <span class="display-font text-lg">Record Results</span>
+          <% end %>
+        <% else %>
+          <%= link_to new_race_lane_assignment_path(@race), class: "px-6 py-3 bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-white font-bold rounded-lg transition-all" do %>
+            <span class="display-font text-lg">
+                Assign lanes
+            </span>
+          <% end %>
+
+          <% if @race.unassigned_lanes.size > 0 %>
+            <div class="flex items-center gap-2 text-yellow-400 text-sm">
+              <span>⚠️</span>
+              <span><%= pluralize(@race.unassigned_lanes.size, 'participant') %> need<%= 's' if @race.unassigned_lanes.size == 1 %> lane assignment</span>
+            </div>
+          <% elsif @race.assigned_lanes.size < 2 %>
+            <div class="flex items-center gap-2 text-yellow-400 text-sm">
+              <span>⚠️</span>
+              <span>At least 2 participants needed</span>
+            </div>
           <% end %>
         <% end %>
       </div>
@@ -72,9 +92,9 @@
         LANE ASSIGNMENTS
       </h2>
 
-      <% if @lane_assignments.any? %>
-        <div class="space-y-2">
-          <% @lane_assignments.each do |assignment| %>
+      <% if @race.assigned_lanes.any? %>
+        <div class="space-y-2 mb-4">
+          <% @race.assigned_lanes.order(:lane_number).each do |assignment| %>
             <div class="bg-slate-800/50 border-l-4 border-blue-400 rounded-r-lg p-4 flex items-center justify-between group hover:bg-slate-800 transition-colors">
               <div class="flex items-center gap-4">
                 <div class="w-12 h-12 bg-blue-500/20 border-2 border-blue-400 rounded-lg flex items-center justify-center">
@@ -90,7 +110,8 @@
         </div>
       <% else %>
         <div class="bg-slate-800/30 border-2 border-dashed border-slate-700 rounded-lg p-8 text-center">
-          <p class="text-slate-400 mb-4">No students assigned yet</p>
+          <p class="text-slate-400 mb-4">No lane assignments yet</p>
+          <%= link_to "Assign Lanes", new_race_lane_assignment_path(@race), class: "inline-block px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg transition-colors text-sm" %>
         </div>
       <% end %>
     </div>
@@ -130,8 +151,10 @@
         </div>
       <% else %>
         <div class="bg-slate-800/30 border-2 border-dashed border-slate-700 rounded-lg p-8 text-center">
-          <% if @lane_assignments.count < 2 %>
-            <p class="text-slate-400 mb-2">Assign at least 2 students before recording results</p>
+          <% if @race.unassigned_lanes.any? %>
+            <p class="text-slate-400 mb-2">All participants must have lane assignments before recording results</p>
+            <p class="text-yellow-400 text-sm mb-3"><%= pluralize(@race.unassigned_lanes.size, 'participant') %> still need<%= 's' if @race.unassigned_lanes.size == 1 %> to be assigned</p>
+            <%= link_to "Continue Assigning Lanes", new_race_lane_assignment_path(@race), class: "inline-block px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg transition-colors text-sm" %>
           <% else %>
             <p class="text-slate-400 mb-4">No results recorded yet</p>
             <%= link_to "Record Results", new_race_result_path(@race), class: "inline-block px-4 py-2 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-bold rounded-lg transition-all text-sm" %>

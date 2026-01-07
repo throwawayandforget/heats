@@ -3,7 +3,7 @@ class RacesController < ApplicationController
   before_action :set_participants, only: [ :new, :create ]
 
   def index
-    @races = Race.includes(:participants).all.order(created_at: :desc)
+    @races = Race.includes(:lane_assignments, :participants, :results).all.order(created_at: :desc)
   end
 
   def show
