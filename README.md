@@ -2,6 +2,14 @@
 
 A Rails 8.1 application for managing track and field race events, lane assignments, and results.
 
+> **💡 Tip**: Check out the [development notes](docs/notes.md) for insights into technical decisions and future improvements.
+
+
+## Screenshot
+![Heats Application Screenshot](docs/screen_1.png)
+
+*Race detail view showing lane assignments and results for a completed 100m sprint*
+
 ## Requirements
 
 - Ruby 3.2+ 
