@@ -42,7 +42,7 @@ RSpec.describe Race, type: :model do
       race = Race.new(
         name: "100m Sprint",
         distance_meters: 100,
-        lane_assignments_attributes: [{ participant_id: participant1.id }]
+        lane_assignments_attributes: [ { participant_id: participant1.id } ]
       )
       expect(race).not_to be_valid
       expect(race.errors[:base]).to include("Race must have at least 2 participants")
