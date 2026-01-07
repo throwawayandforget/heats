@@ -6,6 +6,6 @@ Rails.application.routes.draw do
   resources :participants, only: [ :index, :new, :create ]
 
   resources :races do
-    resources :results, only: [ :new, :create, :edit, :update ], shallow: true
+    resources :results, only: [ :new, :create ], shallow: true
   end
 end

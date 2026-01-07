@@ -23,28 +23,4 @@ RSpec.describe "Results", type: :request do
       expect(response).to have_http_status(:redirect)
     end
   end
-
-  describe "GET /results/:id/edit" do
-    let(:result) { create(:result, race: race, participant: participant, position: 1) }
-
-    it "returns http success" do
-      get edit_result_path(result)
-      expect(response).to have_http_status(:success)
-    end
-  end
-
-  describe "PATCH /results/:id" do
-    it "updates the result" do
-      participant2 = create(:participant)
-      create(:lane_assignment, race: race, participant: participant2, lane_number: 2)
-
-      result1 = create(:result, race: race, participant: participant, position: 1)
-      result2 = create(:result, race: race, participant: participant2, position: 2)
-
-      # Update result2 to position 1 (creating a tie: 1, 1)
-      patch result_path(result2), params: { result: { position: 1 } }
-      expect(result2.reload.position).to eq(1)
-      expect(response).to have_http_status(:redirect)
-    end
-  end
 end
