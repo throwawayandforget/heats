@@ -1,6 +1,5 @@
 class ResultsController < ApplicationController
-  before_action :set_race, only: [:new, :create]
-  before_action :set_result, only: [:edit, :update]
+  before_action :set_race, only: [ :new, :create ]
 
   def new
     @participants_with_lanes = @race.lane_assignments.includes(:participant).order(:lane_number)
@@ -19,27 +18,10 @@ class ResultsController < ApplicationController
     end
   end
 
-  def edit
-    @race = @result.race
-  end
-
-  def update
-    if @result.update(result_params)
-      redirect_to @result.race, notice: "Result updated successfully."
-    else
-      @race = @result.race
-      render :edit, status: :unprocessable_entity
-    end
-  end
-
   private
 
   def set_race
     @race = Race.find(params[:race_id])
-  end
-
-  def set_result
-    @result = Result.find(params[:id])
   end
 
   def result_params
